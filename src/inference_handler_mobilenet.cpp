@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include "inference_handler.h"
+#include "inference_handler_mobilenet.h"
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -24,35 +24,20 @@
 #define STB_IMAGE_RESIZE_IMPLEMENTATION
 #include <stb/stb_image_resize.h>
 
-InferenceHandler::InferenceHandler(const std::string &model_path, const std::string &image_path)
+MobileNetInferenceHandler::MobileNetInferenceHandler(const std::string &model_path, const std::string &image_path)
     : model_path_(model_path),
-      image_path_(image_path),
-      ctx_(0),
-      rga_ctx_(0),
-      input_attrs_(nullptr),
-      output_attrs_(nullptr),
-      model_data_(nullptr),
-      input_data_(nullptr),
-      resize_buf_(nullptr),
-      img_width_(0),
-      img_height_(0),
-      img_channel_(0),
-      width_(0),
-      height_(0),
-      channel_(0),
-      box_conf_threshold_(0.5f),
-      nms_threshold_(0.6f)
+      image_path_(image_path)
 {
     memset(&io_num_, 0, sizeof(rknn_input_output_num));
     memset(&detect_result_group_, 0, sizeof(detect_result_group_t));
 }
 
-InferenceHandler::~InferenceHandler()
+MobileNetInferenceHandler::~MobileNetInferenceHandler()
 {
     releaseResources();
 }
 
-bool InferenceHandler::initialize()
+bool MobileNetInferenceHandler::initialize()
 {
     if (!loadModel())
     {
@@ -69,7 +54,7 @@ bool InferenceHandler::initialize()
     return true;
 }
 
-bool InferenceHandler::loadModel()
+bool MobileNetInferenceHandler::loadModel()
 {
     // Load RKNN Model
     FILE *fp = fopen(model_path_.c_str(), "rb");
@@ -150,7 +135,7 @@ bool InferenceHandler::loadModel()
     return true;
 }
 
-bool InferenceHandler::prepareInput()
+bool MobileNetInferenceHandler::prepareInput()
 {
     // Determine required dimensions
     switch (input_attrs_[0].fmt)
@@ -175,7 +160,7 @@ bool InferenceHandler::prepareInput()
     return true;
 }
 
-bool InferenceHandler::runInference()
+bool MobileNetInferenceHandler::runInference()
 {
     // Load image from file
     int width, height, channel;
@@ -241,7 +226,7 @@ bool InferenceHandler::runInference()
     return true;
 }
 
-bool InferenceHandler::runInference(unsigned char *image_data, int height, int width, int channel)
+bool MobileNetInferenceHandler::runInference(unsigned char *image_data, int height, int width, int channel)
 {
     img_width_ = width;
     img_height_ = height;
@@ -300,7 +285,7 @@ bool InferenceHandler::runInference(unsigned char *image_data, int height, int w
     return true;
 }
 
-void InferenceHandler::postProcessAndSave()
+void MobileNetInferenceHandler::postProcessAndSave()
 {
     // Get outputs
     rknn_output outputs[io_num_.n_output];
@@ -374,7 +359,7 @@ void InferenceHandler::postProcessAndSave()
     rknn_outputs_release(ctx_, io_num_.n_output, outputs);
 }
 
-void InferenceHandler::releaseResources()
+void MobileNetInferenceHandler::releaseResources()
 {
     // Free allocated memory
     if (input_attrs_)

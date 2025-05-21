@@ -42,24 +42,6 @@ public:
     virtual void postProcessAndSave() = 0;
 
 protected:
-    std::string model_path_;
-    std::string image_path_;
-    rknn_context ctx_;
-    rga_context rga_ctx_;
-    rknn_input_output_num io_num_;
-    rknn_tensor_attr *input_attrs_;
-    rknn_tensor_attr *output_attrs_;
-    unsigned char *model_data_;
-    unsigned char *input_data_;
-    void *resize_buf_;
-    int img_width_, img_height_, img_channel_;
-    int width_, height_, channel_;
-    float box_conf_threshold_;
-    float nms_threshold_;
-    std::vector<float> out_scales_;
-    std::vector<uint32_t> out_zps_;
-    detect_result_group_t detect_result_group_;
-
     virtual bool loadModel() = 0;
     virtual bool prepareInput() = 0;
     virtual void releaseResources() = 0;
