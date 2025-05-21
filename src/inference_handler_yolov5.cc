@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#include "inference_handler.h"
+#include "inference_handler_yolov5.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,20 +20,18 @@
 
 #define PERF_WITH_POST 1
 
-InferenceHandler::InferenceHandler(const std::string &model_path, const std::string &image_path)
-    : model_path_(model_path), image_path_(image_path), model_data_(nullptr),
-      input_data_(nullptr), resize_buf_(nullptr), img_width_(0), img_height_(0), img_channel_(0),
-      width_(0), height_(0), channel_(3), box_conf_threshold_(BOX_THRESH), nms_threshold_(NMS_THRESH)
+YoloV5InferenceHandler::YoloV5InferenceHandler(const std::string &model_path, const std::string &image_path)
+    : InferenceHandler(model_path, image_path), model_path_(model_path), image_path_(image_path)
 {
     memset(&rga_ctx_, 0, sizeof(rga_context));
 }
 
-InferenceHandler::~InferenceHandler()
+YoloV5InferenceHandler::~YoloV5InferenceHandler()
 {
     releaseResources();
 }
 
-bool InferenceHandler::initialize()
+bool YoloV5InferenceHandler::initialize()
 {
     if (!loadModel())
         return false;
@@ -92,7 +90,7 @@ bool InferenceHandler::initialize()
     return true;
 }
 
-bool InferenceHandler::loadModel()
+bool YoloV5InferenceHandler::loadModel()
 {
     int model_data_size = 0;
     model_data_ = load_model(model_path_.c_str(), &model_data_size);
@@ -104,7 +102,7 @@ bool InferenceHandler::loadModel()
     return true;
 }
 
-bool InferenceHandler::prepareInput()
+bool YoloV5InferenceHandler::prepareInput()
 {
     input_data_ = load_image(image_path_.c_str(), &img_height_, &img_width_, &img_channel_, &input_attrs_[0]);
     if (!input_data_)
@@ -124,7 +122,7 @@ bool InferenceHandler::prepareInput()
     return true;
 }
 
-bool InferenceHandler::runInference(unsigned char *image_data, int height, int width, int channel)
+bool YoloV5InferenceHandler::runInference(unsigned char *image_data, int height, int width, int channel)
 {
     img_width_ = width;
     img_height_ = height;
@@ -194,7 +192,7 @@ bool InferenceHandler::runInference(unsigned char *image_data, int height, int w
     return true;
 }
 
-bool InferenceHandler::runInference()
+bool YoloV5InferenceHandler::runInference()
 {
     if (!prepareInput())
         return false;
@@ -240,7 +238,7 @@ bool InferenceHandler::runInference()
     return true;
 }
 
-void InferenceHandler::postProcessAndSave()
+void YoloV5InferenceHandler::postProcessAndSave()
 {
     CImg<unsigned char> img(image_path_.c_str());
     const unsigned char blue[] = {0, 0, 255};
@@ -261,7 +259,7 @@ void InferenceHandler::postProcessAndSave()
     img.save("./out.bmp");
 }
 
-void InferenceHandler::releaseResources()
+void YoloV5InferenceHandler::releaseResources()
 {
     if (ctx_)
         rknn_destroy(ctx_);

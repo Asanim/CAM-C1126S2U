@@ -25,7 +25,8 @@
 #include <stb/stb_image_resize.h>
 
 MobileNetInferenceHandler::MobileNetInferenceHandler(const std::string &model_path, const std::string &image_path)
-    : model_path_(model_path),
+    : InferenceHandler(model_path, image_path),
+      model_path_(model_path),
       image_path_(image_path)
 {
     memset(&io_num_, 0, sizeof(rknn_input_output_num));

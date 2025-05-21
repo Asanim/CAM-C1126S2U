@@ -7,7 +7,7 @@ set(CMAKE_SYSTEM_NAME Linux)
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -s -O3")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 -s -O3")
 
-if (CMAKE_C_COMPILER MATCHES "aarch64")
+if(CMAKE_C_COMPILER MATCHES "aarch64")
   set(LIB_ARCH lib64)
 else()
   set(LIB_ARCH lib)
@@ -48,12 +48,13 @@ add_executable(rknn_yolov5_demo
   src/postprocess.cc
   src/main.cc
   src/utils.cc
-  src/inference_handler.cc
+  src/inference_handler_mobilenet.cc
+  src/inference_handler_yolov5.cc
   src/camera_handler.cc
 )
 
 target_link_libraries(rknn_yolov5_demo
-	${RKNN_API_LIB}
+  ${RKNN_API_LIB}
   dl
   m
   pthread
@@ -68,7 +69,7 @@ target_link_libraries(rknn_yolov5_demo
   ${CMAKE_SOURCE_DIR}/lib/libopencv_videoio.so
 
 
-  
+
   # ${CMAKE_SOURCE_DIR}/lib/libopencv_video.so
 
   # ${CMAKE_SOURCE_DIR}/lib/libavdevice.a

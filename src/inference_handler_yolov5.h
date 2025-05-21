@@ -12,38 +12,28 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-#ifndef INFERENCE_HANDLER_H
-#define INFERENCE_HANDLER_H
-
-#include "rga_func.h"
-#include "rknn_api.h"
-#include "postprocess.h"
-#include "utils.h"
-
-#undef cimg_display
-#define cimg_display 0
-#include "CImg/CImg.h"
-
-#include <vector>
-#include <string>
-#include <sys/time.h>
+#ifndef INFERENCE_HANDLER_YOLOV5_H
+#define INFERENCE_HANDLER_YOLOV5_H
 
 #include "inference_handler.h"
 
-using namespace cimg_library;
-
-class InferenceHandler
+class YoloV5InferenceHandler : public InferenceHandler
 {
 public:
-    InferenceHandler(const std::string &model_path, const std::string &image_path);
-    virtual ~InferenceHandler();
+    YoloV5InferenceHandler(const std::string &model_path, const std::string &image_path);
+    ~YoloV5InferenceHandler() override;
 
-    virtual bool initialize() = 0;
-    virtual bool runInference(unsigned char *image_data, int height, int width, int channel) = 0;
-    virtual bool runInference() = 0;
-    virtual void postProcessAndSave() = 0;
+    bool initialize() override;
+    bool runInference(unsigned char *image_data, int height, int width, int channel) override;
+    bool runInference() override;
+    void postProcessAndSave() override;
 
 protected:
+    bool loadModel() override;
+    bool prepareInput() override;
+    void releaseResources() override;
+
+private:
     std::string model_path_;
     std::string image_path_;
     rknn_context ctx_;
@@ -61,10 +51,6 @@ protected:
     std::vector<float> out_scales_;
     std::vector<uint32_t> out_zps_;
     detect_result_group_t detect_result_group_;
-
-    virtual bool loadModel() = 0;
-    virtual bool prepareInput() = 0;
-    virtual void releaseResources() = 0;
 };
 
-#endif // INFERENCE_HANDLER_H
+#endif // INFERENCE_HANDLER_YOLOV5_H
