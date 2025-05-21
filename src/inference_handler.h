@@ -12,7 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-
 #ifndef INFERENCE_HANDLER_H
 #define INFERENCE_HANDLER_H
 
@@ -35,16 +34,14 @@ class InferenceHandler
 {
 public:
     InferenceHandler(const std::string &model_path, const std::string &image_path);
-    ~InferenceHandler();
+    virtual ~InferenceHandler();
 
-    bool initialize();
+    virtual bool initialize() = 0;
+    virtual bool runInference(unsigned char *image_data, int height, int width, int channel) = 0;
+    virtual bool runInference() = 0;
+    virtual void postProcessAndSave() = 0;
 
-    bool runInference(unsigned char *image_data, int height, int width, int channel);
-
-    bool runInference();
-    void postProcessAndSave();
-
-private:
+protected:
     std::string model_path_;
     std::string image_path_;
     rknn_context ctx_;
@@ -63,9 +60,9 @@ private:
     std::vector<uint32_t> out_zps_;
     detect_result_group_t detect_result_group_;
 
-    bool loadModel();
-    bool prepareInput();
-    void releaseResources();
+    virtual bool loadModel() = 0;
+    virtual bool prepareInput() = 0;
+    virtual void releaseResources() = 0;
 };
 
 #endif // INFERENCE_HANDLER_H
