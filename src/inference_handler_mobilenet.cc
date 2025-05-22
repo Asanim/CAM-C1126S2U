@@ -19,9 +19,7 @@
 #include <fstream>
 #include <iostream>
 
-#define STB_IMAGE_IMPLEMENTATION
 #include "stb/stb_image.h"
-#define STB_IMAGE_RESIZE_IMPLEMENTATION
 #include <stb/stb_image_resize.h>
 
 MobileNetInferenceHandler::MobileNetInferenceHandler(const std::string &model_path, const std::string &image_path)

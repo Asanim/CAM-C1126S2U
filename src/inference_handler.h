@@ -36,15 +36,15 @@ public:
     InferenceHandler(const std::string &model_path, const std::string &image_path);
     virtual ~InferenceHandler();
 
-    virtual bool initialize() = 0;
-    virtual bool runInference(unsigned char *image_data, int height, int width, int channel) = 0;
-    virtual bool runInference() = 0;
-    virtual void postProcessAndSave() = 0;
+    virtual bool initialize();
+    virtual bool runInference(unsigned char *image_data, int height, int width, int channel);
+    virtual bool runInference();
+    virtual void postProcessAndSave();
 
 protected:
-    virtual bool loadModel() = 0;
-    virtual bool prepareInput() = 0;
-    virtual void releaseResources() = 0;
+    virtual bool loadModel();
+    virtual bool prepareInput();
+    virtual void releaseResources();
 };
 
 #endif // INFERENCE_HANDLER_H
