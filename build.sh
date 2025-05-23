@@ -20,9 +20,14 @@ ROOT_PWD=$( cd "$( dirname $0 )" && cd -P "$( dirname "$SOURCE" )" && pwd )
 # build rockx
 BUILD_DIR=${ROOT_PWD}/build
 
-if [[ ! -d "${BUILD_DIR}" ]]; then
-  mkdir -p ${BUILD_DIR}
-fi
+# if [[ ! -d "${BUILD_DIR}" ]]; then
+#   mkdir -p ${BUILD_DIR}
+# fi
+
+
+rm -rf ${BUILD_DIR}
+mkdir -p ${BUILD_DIR}
+
 
 cd ${BUILD_DIR}
 cmake .. \

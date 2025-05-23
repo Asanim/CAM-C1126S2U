@@ -7,7 +7,7 @@ set(CMAKE_SYSTEM_NAME Linux)
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -s -O3")
 set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11 -s -O3")
 
-if (CMAKE_C_COMPILER MATCHES "aarch64")
+if(CMAKE_C_COMPILER MATCHES "aarch64")
   set(LIB_ARCH lib64)
 else()
   set(LIB_ARCH lib)
@@ -32,20 +32,23 @@ set(RKNN_API_LIB ${RKNN_API_PATH}/${LIB_ARCH}/librknn_api.so)
 include_directories(${CMAKE_SOURCE_DIR}/3rdparty/)
 include_directories(${CMAKE_SOURCE_DIR}/include/)
 
+# include_directories(${CMAKE_SOURCE_DIR}/rknpu/drivers/linux-armhf/usr/lib/)
+# include_directories(${CMAKE_SOURCE_DIR}/rknpu/drivers/linux-armhf-mini/usr/lib/)
+
 set(CMAKE_INSTALL_RPATH "lib")
 
 # Add the toolchain library directory to the linker search paths
-# link_directories(
-#   /tools/toolchain/gcc-sigmastar-9.1.0-2020.07-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/
-#   # libc/usr/lib/
-#   # /tools/toolchain/gcc-sigmastar-9.1.0-2020.07-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/libc/lib/
-# /tools/toolchain/gcc-sigmastar-9.1.0-2020.07-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/lib/
-# # /tools/toolchains/gcc-linaro-6.3.1-2017.05-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/libc/usr/lib/
+link_directories(
+  #   /tools/toolchain/gcc-sigmastar-9.1.0-2020.07-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/
+  #   # libc/usr/lib/
+  #   # /tools/toolchain/gcc-sigmastar-9.1.0-2020.07-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/libc/lib/
+  # /tools/toolchain/gcc-sigmastar-9.1.0-2020.07-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/lib/
+  # # /tools/toolchains/gcc-linaro-6.3.1-2017.05-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/libc/usr/lib/
 
 
-# /tools/toolchains/gcc-linaro-6.3.1-2017.05-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/
-# # /tools/toolchains/gcc-linaro-6.3.1-2017.05-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/libc/lib/
-# )
+  /tools/toolchains/gcc-linaro-6.3.1-2017.05-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/
+  # /tools/toolchains/gcc-linaro-6.3.1-2017.05-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/libc/lib/
+)
 
 add_executable(rknn_yolov5_demo
   src/rga_func.c
@@ -53,11 +56,13 @@ add_executable(rknn_yolov5_demo
   src/main.cc
   src/utils.cc
   src/inference_handler.cc
+  src/inference_handler_mobilenet.cc
+  src/inference_handler_yolov5.cc
   src/camera_handler.cc
 )
 
 target_link_libraries(rknn_yolov5_demo
-	${RKNN_API_LIB}
+  ${RKNN_API_LIB}
   dl
   m
   pthread
@@ -72,7 +77,7 @@ target_link_libraries(rknn_yolov5_demo
   ${CMAKE_SOURCE_DIR}/lib/libopencv_videoio.so
 
 
-  
+
   # ${CMAKE_SOURCE_DIR}/lib/libopencv_video.so
 
   # ${CMAKE_SOURCE_DIR}/lib/libavdevice.a

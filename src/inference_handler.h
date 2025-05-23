@@ -12,7 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-
 #ifndef INFERENCE_HANDLER_H
 #define INFERENCE_HANDLER_H
 
@@ -35,37 +34,17 @@ class InferenceHandler
 {
 public:
     InferenceHandler(const std::string &model_path, const std::string &image_path);
-    ~InferenceHandler();
+    virtual ~InferenceHandler();
 
-    bool initialize();
+    virtual bool initialize();
+    virtual bool runInference(unsigned char *image_data, int height, int width, int channel);
+    virtual bool runInference();
+    virtual void postProcessAndSave();
 
-    bool runInference(unsigned char *image_data, int height, int width, int channel);
-
-    bool runInference();
-    void postProcessAndSave();
-
-private:
-    std::string model_path_;
-    std::string image_path_;
-    rknn_context ctx_;
-    rga_context rga_ctx_;
-    rknn_input_output_num io_num_;
-    rknn_tensor_attr *input_attrs_;
-    rknn_tensor_attr *output_attrs_;
-    unsigned char *model_data_;
-    unsigned char *input_data_;
-    void *resize_buf_;
-    int img_width_, img_height_, img_channel_;
-    int width_, height_, channel_;
-    float box_conf_threshold_;
-    float nms_threshold_;
-    std::vector<float> out_scales_;
-    std::vector<uint32_t> out_zps_;
-    detect_result_group_t detect_result_group_;
-
-    bool loadModel();
-    bool prepareInput();
-    void releaseResources();
+protected:
+    virtual bool loadModel();
+    virtual bool prepareInput();
+    virtual void releaseResources();
 };
 
 #endif // INFERENCE_HANDLER_H

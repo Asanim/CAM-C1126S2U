@@ -14,6 +14,7 @@
 
 #include "camera_handler.h"
 #include "inference_handler.h"
+#include "inference_handler_yolov5.h"
 
 int main(int argc, char **argv)
 {
@@ -29,7 +30,7 @@ int main(int argc, char **argv)
     try
     {
         CameraHandler camera(camera_url);
-        InferenceHandler handler(model_path, nullptr);
+        InferenceHandler handler = YoloV5InferenceHandler(model_path, nullptr);
 
         if (!handler.initialize())
         {
