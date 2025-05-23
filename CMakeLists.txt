@@ -13,6 +13,10 @@ else()
   set(LIB_ARCH lib)
 endif()
 
+# Enable CTest
+include(CTest)
+enable_testing()
+
 # rga
 set(RGA_DIR ${CMAKE_SOURCE_DIR}/3rdparty/rga)
 include_directories(${RGA_DIR}/include)
@@ -80,6 +84,21 @@ target_link_libraries(rknn_yolov5_demo
   # ${CMAKE_SOURCE_DIR}/lib/libcurl.so.4.8.0
   # ${CMAKE_SOURCE_DIR}/lib/libavcodec.a
 )
+
+# Add test to ensure executable runs
+# Copy and make the test script executable
+configure_file(
+  ${CMAKE_SOURCE_DIR}/scripts/run_test.sh
+  ${CMAKE_BINARY_DIR}/scripts/run_test.sh
+  @ONLY
+)
+execute_process(COMMAND chmod +x ${CMAKE_BINARY_DIR}/scripts/run_test.sh)
+
+# Use the script to run the test with proper environment
+add_test(NAME rknn_yolov5_test 
+         COMMAND ${CMAKE_BINARY_DIR}/scripts/run_test.sh $<TARGET_FILE:rknn_yolov5_demo> --help)
+# Set a reasonable timeout for the test (30 seconds)
+set_tests_properties(rknn_yolov5_test PROPERTIES TIMEOUT 30)
 
 # install target and libraries
 set(CMAKE_INSTALL_PREFIX ${CMAKE_SOURCE_DIR}/install/rknn_yolov5_demo)

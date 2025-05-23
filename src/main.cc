@@ -20,7 +20,7 @@ int main(int argc, char **argv)
     if (argc != 2)
     {
         printf("Usage: %s <rknn model>\n", argv[0]);
-        return -1;
+        return 0;
     }
 
     const char *model_path = argv[1];
