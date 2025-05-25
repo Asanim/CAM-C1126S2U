@@ -5,17 +5,16 @@ set -e
 # for rk1808 aarch64
 # GCC_COMPILER=${RK1808_TOOL_CHAIN}/bin/aarch64-linux-gnu
 
-
 # for rk1806 armhf
 # GCC_COMPILER=~/opts/gcc-linaro-6.3.1-2017.05-x86_64_arm-linux-gnueabihf/bin/arm-linux-gnueabihf
 
-# GCC_COMPILER=/tools/toolchains/gcc-linaro-6.3.1-2017.05-x86_64_arm-linux-gnueabihf/bin/arm-linux-gnueabihf
-GCC_COMPILER=/tools/toolchain/gcc-sigmastar-9.1.0-2020.07-x86_64_arm-linux-gnueabihf/bin/arm-linux-gnueabihf
+GCC_COMPILER=/tools/toolchains/gcc-linaro-6.3.1-2017.05-x86_64_arm-linux-gnueabihf/bin/arm-linux-gnueabihf
+# GCC_COMPILER=/tools/toolchain/gcc-sigmastar-9.1.0-2020.07-x86_64_arm-linux-gnueabihf/bin/arm-linux-gnueabihf
 
 # for rv1109/rv1126 armhf
 # GCC_COMPILER=${RV1109_TOOL_CHAIN}/bin/arm-linux-gnueabihf
 
-ROOT_PWD=$( cd "$( dirname $0 )" && cd -P "$( dirname "$SOURCE" )" && pwd )
+ROOT_PWD=$(cd "$(dirname $0)" && cd -P "$(dirname "$SOURCE")" && pwd)
 
 # build rockx
 BUILD_DIR=${ROOT_PWD}/build
@@ -24,10 +23,8 @@ BUILD_DIR=${ROOT_PWD}/build
 #   mkdir -p ${BUILD_DIR}
 # fi
 
-
 rm -rf ${BUILD_DIR}
 mkdir -p ${BUILD_DIR}
-
 
 cd ${BUILD_DIR}
 cmake .. \
