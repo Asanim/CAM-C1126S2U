@@ -29,6 +29,7 @@ add_executable(rknn_yolov5_demo
     src/inference_handler.cc
     src/inference_handler_mobilenet.cc
     src/inference_handler_yolov5.cc
+    src/inference_pipeline.cc
     src/camera_handler.cc
 )
 
