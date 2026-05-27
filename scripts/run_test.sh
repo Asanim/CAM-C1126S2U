@@ -12,7 +12,7 @@ else
 fi
 
 # Set up library paths relative to the project root
-export LD_LIBRARY_PATH="$PROJECT_ROOT/rknpu/drivers/linux-armhf/usr/lib/:$PROJECT_ROOT/rknpu/rknn/rknn_api/librknn_api/$LIB_ARCH:$PROJECT_ROOT/lib:$LD_LIBRARY_PATH"
+export LD_LIBRARY_PATH="$PROJECT_ROOT/install/rknn_yolov5_demo/lib:$PROJECT_ROOT/rknpu/drivers/linux-armhf/usr/lib/:$PROJECT_ROOT/rknpu/rknn/rknn_api/librknn_api/$LIB_ARCH:$PROJECT_ROOT/lib:$LD_LIBRARY_PATH"
 
 echo $LD_LIBRARY_PATH
 

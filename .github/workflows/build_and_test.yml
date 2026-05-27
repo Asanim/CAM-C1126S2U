@@ -1,4 +1,4 @@
-name: Build and Test
+name: CI Build Test Package
 
 on:
   push:
@@ -8,28 +8,39 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  configure-build-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      
-      - name: Configure CMake
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
         run: |
-          mkdir -p build
-          cd build
-          cmake ..
-      
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential ninja-build ccache pkg-config dpkg-dev
+
+      - name: Configure
+        run: |
+          cmake -S . -B build \
+            -DCAM_ENABLE_LEGACY_PREBUILT_DEPS=ON \
+            -DCAM_ENABLE_EXTERNALPROJECT_DEPS=ON \
+            -DCAM_INSTALL_PREFIX=/userdata/cam
+
       - name: Build
-        run: |
-          cd build
-          make
-      
+        run: cmake --build build -j$(nproc)
+
       - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package (DEB + TGZ)
+        run: cmake --build build --target package
+
+      - name: Collect artifacts
         run: |
-          cd build
-          ctest --output-on-failure
-      
-      - name: Package
-        run: |
-          cd build
-          make package_tar
+          mkdir -p artifact
+          find build -maxdepth 3 \( -name "*.deb" -o -name "*.tar.gz" \) -exec cp -v {} artifact/ \;
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: cam-c1126s2u-packages
+          path: artifact/*

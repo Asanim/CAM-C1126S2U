@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+echo 'git rm -r --cached lib 3rdparty third-party include/opencv2 include/curl include/libavcodec include/libavdevice include/libavfilter include/libavformat include/libavutil include/libpostproc include/libswresample include/libswscale && rm -rf lib 3rdparty third-party include/opencv2 include/curl include/libavcodec include/libavdevice include/libavfilter include/libavformat include/libavutil include/libpostproc include/libswresample include/libswscale'

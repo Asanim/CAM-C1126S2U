@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -euo pipefail
+
 echo "ensure you have the device connected to the host machine and is available through the adb port"
 
 SCRIPT_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -19,13 +21,28 @@ install_inference_example() {
 }
 
 install_inference() {
-    $SCRIPT_PATH/.././build.sh
-    adb push $SCRIPT_PATH/../lib/* /lib/
-    # adb push $SCRIPT_PATH/../install/rknn_yolov5_demo /userdata/
-    adb push $SCRIPT_PATH/../model/*.rknn /userdata/
+    "$SCRIPT_PATH/../build.sh"
 
-    adb push $SCRIPT_PATH/../scripts/target/start.sh /oem/
-    adb push /tools/toolchain/gcc-sigmastar-9.1.0-2020.07-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/lib/libstdc++.so.6 /lib/
+    echo "Preparing /userdata/cam deployment paths"
+    adb shell "mkdir -p /userdata/cam/bin /userdata/cam/lib /userdata/cam/doc /userdata/cam/model"
+
+    if [ -d "$SCRIPT_PATH/../install/userdata/cam" ]; then
+        adb push "$SCRIPT_PATH/../install/userdata/cam/." /userdata/cam/
+    fi
+
+    if [ -d "$SCRIPT_PATH/../model" ]; then
+        adb push "$SCRIPT_PATH/../model/." /userdata/cam/model/
+    fi
+
+    if [ -d "$SCRIPT_PATH/../models" ]; then
+        adb push "$SCRIPT_PATH/../models/." /userdata/cam/model/
+    fi
+
+    adb push "$SCRIPT_PATH/../scripts/target/start.sh" /oem/
+
+    if [ -f "/tools/toolchain/gcc-sigmastar-9.1.0-2020.07-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/lib/libstdc++.so.6" ]; then
+      adb push /tools/toolchain/gcc-sigmastar-9.1.0-2020.07-x86_64_arm-linux-gnueabihf/arm-linux-gnueabihf/lib/libstdc++.so.6 /userdata/cam/lib/
+    fi
 }
 
 install_greengrass() {

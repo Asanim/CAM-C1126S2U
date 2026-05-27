@@ -1,39 +1,47 @@
-# This starter workflow is for a CMake project running on a single platform. There is a different starter workflow if you need cross-platform coverage.
-# See: https://github.com/actions/starter-workflows/blob/main/ci/cmake-multi-platform.yml
-name: CMake on a single platform
+name: Release Package
 
 on:
   push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
+    tags:
+      - "*.*.*"
+  workflow_dispatch:
 
 env:
-  # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
   BUILD_TYPE: Release
 
 jobs:
-  build:
-    # The CMake configure and build commands are platform agnostic and should work equally well on Windows or Mac.
-    # You can convert this to a matrix build if you need cross-platform coverage.
-    # See: https://docs.github.com/en/free-pro-team@latest/actions/learn-github-actions/managing-complex-workflows#using-a-build-matrix
+  release-package:
     runs-on: ubuntu-latest
 
     steps:
     - uses: actions/checkout@v4
 
-    - name: Init build machine
-      # Configure CMake in a 'build' subdirectory. `CMAKE_BUILD_TYPE` is only required if you are using a single-configuration generator such as make.
-      # See https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html?highlight=cmake_build_type
-      run: ${{github.workspace}}/scripts/init-build-machine.sh
+    - name: Install build tools
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y cmake build-essential ninja-build pkg-config dpkg-dev
 
-    - name: Build
-      # Build your program with the given configuration
-      run: ${{github.workspace}}/build.sh
+    - name: Configure
+      run: |
+        cmake -S . -B build \
+          -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} \
+          -DCAM_ENABLE_LEGACY_PREBUILT_DEPS=ON \
+          -DCAM_ENABLE_EXTERNALPROJECT_DEPS=ON \
+          -DCAM_INSTALL_PREFIX=/userdata/cam
 
-    # - name: Test
-    #   working-directory: ${{github.workspace}}/build
-    #   # Execute tests defined by the CMake configuration.
-    #   # See https://cmake.org/cmake/help/latest/manual/ctest.1.html for more detail
-    #   run: ctest -C ${{env.BUILD_TYPE}}
+    - name: Build and package
+      run: |
+        cmake --build build -j$(nproc)
+        cmake --build build --target package
+
+    - name: Gather release artifacts
+      run: |
+        mkdir -p release-artifacts
+        find build -maxdepth 3 \( -name "*.deb" -o -name "*.tar.gz" \) -exec cp -v {} release-artifacts/ \;
+
+    - name: Upload release artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: cam-c1126s2u-release
+        path: release-artifacts/*
 
