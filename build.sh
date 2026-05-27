@@ -26,16 +26,25 @@ BUILD_DIR=${ROOT_PWD}/build
 rm -rf "${BUILD_DIR}"
 mkdir -p "${BUILD_DIR}"
 
-cmake -S "${ROOT_PWD}" -B "${BUILD_DIR}" \
-    -DCMAKE_C_COMPILER="${GCC_COMPILER}-gcc" \
-    -DCMAKE_CXX_COMPILER="${GCC_COMPILER}-g++" \
-    -DCAM_ENABLE_LEGACY_PREBUILT_DEPS=ON \
-    -DCAM_ENABLE_EXTERNALPROJECT_DEPS=ON \
-    -DCAM_INSTALL_PREFIX=/userdata/cam
+export GCC_COMPILER_PREFIX="${GCC_COMPILER}"
 
-cmake --build "${BUILD_DIR}" -j"${BUILD_JOBS:-4}"
-DESTDIR="${ROOT_PWD}/install" cmake --install "${BUILD_DIR}"
-cmake --build "${BUILD_DIR}" --target package
+if [ -f "${ROOT_PWD}/CMakePresets.json" ]; then
+    cmake --preset rv1126-cross-release
+    cmake --build --preset rv1126-cross-release -j"${BUILD_JOBS:-4}"
+    DESTDIR="${ROOT_PWD}/install" cmake --install "${ROOT_PWD}/build/rv1126-release"
+    cpack --config "${ROOT_PWD}/build/rv1126-release/CPackConfig.cmake"
+else
+    cmake -S "${ROOT_PWD}" -B "${BUILD_DIR}" \
+        -DCMAKE_C_COMPILER="${GCC_COMPILER}-gcc" \
+        -DCMAKE_CXX_COMPILER="${GCC_COMPILER}-g++" \
+        -DCAM_ENABLE_LEGACY_PREBUILT_DEPS=ON \
+        -DCAM_ENABLE_EXTERNALPROJECT_DEPS=ON \
+        -DCAM_INSTALL_PREFIX=/userdata/cam
+
+    cmake --build "${BUILD_DIR}" -j"${BUILD_JOBS:-4}"
+    DESTDIR="${ROOT_PWD}/install" cmake --install "${BUILD_DIR}"
+    cmake --build "${BUILD_DIR}" --target package
+fi
 cd -
 
 # cp run_rk180x.sh install/rknn_yolov5_demo/

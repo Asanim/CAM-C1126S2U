@@ -1,0 +1,54 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 17,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "host-debug",
+      "displayName": "Host Debug (configure validation)",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/host-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CAM_ENABLE_LEGACY_PREBUILT_DEPS": "OFF",
+        "CAM_ENABLE_EXTERNALPROJECT_DEPS": "ON",
+        "CAM_INSTALL_PREFIX": "/userdata/cam"
+      }
+    },
+    {
+      "name": "rv1126-cross-release",
+      "displayName": "RV1126 ARMv7 Cross Release",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/rv1126-release",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/rv1126-armv7.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CAM_ENABLE_LEGACY_PREBUILT_DEPS": "ON",
+        "CAM_ENABLE_EXTERNALPROJECT_DEPS": "ON",
+        "CAM_INSTALL_PREFIX": "/userdata/cam"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "host-debug",
+      "configurePreset": "host-debug"
+    },
+    {
+      "name": "rv1126-cross-release",
+      "configurePreset": "rv1126-cross-release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "host-debug",
+      "configurePreset": "host-debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}

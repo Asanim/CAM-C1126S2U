@@ -19,25 +19,26 @@ jobs:
     - name: Install build tools
       run: |
         sudo apt-get update
-        sudo apt-get install -y cmake build-essential ninja-build pkg-config dpkg-dev
+        sudo apt-get install -y cmake build-essential pkg-config dpkg-dev gcc-arm-linux-gnueabihf g++-arm-linux-gnueabihf
 
-    - name: Configure
+    - name: Configure (ARMv7 cross)
+      env:
+        GCC_COMPILER_PREFIX: arm-linux-gnueabihf
       run: |
-        cmake -S . -B build \
-          -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} \
-          -DCAM_ENABLE_LEGACY_PREBUILT_DEPS=ON \
-          -DCAM_ENABLE_EXTERNALPROJECT_DEPS=ON \
-          -DCAM_INSTALL_PREFIX=/userdata/cam
+        cmake --preset rv1126-cross-release
 
     - name: Build and package
+      env:
+        GCC_COMPILER_PREFIX: arm-linux-gnueabihf
       run: |
-        cmake --build build -j$(nproc)
-        cmake --build build --target package
+        cmake --build --preset rv1126-cross-release -j$(nproc)
+        DESTDIR=${{github.workspace}}/install cmake --install ${{github.workspace}}/build/rv1126-release
+        cpack --config ${{github.workspace}}/build/rv1126-release/CPackConfig.cmake
 
     - name: Gather release artifacts
       run: |
         mkdir -p release-artifacts
-        find build -maxdepth 3 \( -name "*.deb" -o -name "*.tar.gz" \) -exec cp -v {} release-artifacts/ \;
+        find build/rv1126-release -maxdepth 4 \( -name "*.deb" -o -name "*.tar.gz" \) -exec cp -v {} release-artifacts/ \;
 
     - name: Upload release artifacts
       uses: actions/upload-artifact@v4
