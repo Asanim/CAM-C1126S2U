@@ -13,15 +13,33 @@ set(CAM_LEGACY_INCLUDE_DIR "${CMAKE_SOURCE_DIR}/include" CACHE PATH "Legacy proj
 set(CAM_LEGACY_LIB_DIR "${CMAKE_SOURCE_DIR}/lib" CACHE PATH "Legacy prebuilt library directory")
 
 set(CAM_THIRD_PARTY_INSTALL "${CMAKE_BINARY_DIR}/external/install" CACHE PATH "External dependency install prefix")
+set(CAM_DEPENDENCY_TARGETS "" CACHE INTERNAL "Aggregate external dependency targets")
 
 if(CAM_ENABLE_EXTERNALPROJECT_DEPS)
-    ExternalProject_Add(ext_stub
-        SOURCE_DIR ${CMAKE_SOURCE_DIR}
-        CONFIGURE_COMMAND ${CMAKE_COMMAND} -E echo "ExternalProject dependency orchestration entrypoint enabled"
-        BUILD_COMMAND ${CMAKE_COMMAND} -E echo "Configure external dependency recipes in cmake/modules"
-        INSTALL_COMMAND ${CMAKE_COMMAND} -E make_directory ${CAM_THIRD_PARTY_INSTALL}
+    ExternalProject_Add(ext_stb_headers
+        SOURCE_DIR ${CMAKE_SOURCE_DIR}/3rdparty/stb
+        CONFIGURE_COMMAND ""
+        BUILD_COMMAND ""
+        INSTALL_COMMAND ${CMAKE_COMMAND} -E make_directory ${CAM_THIRD_PARTY_INSTALL}/include/stb
+            COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/3rdparty/stb ${CAM_THIRD_PARTY_INSTALL}/include/stb
         BUILD_ALWAYS OFF
     )
+
+    list(APPEND CAM_DEPENDENCY_TARGETS ext_stb_headers)
+
+    if(EXISTS ${CMAKE_SOURCE_DIR}/3rdparty/CImg/CImg.h)
+        ExternalProject_Add(ext_cimg_headers
+            SOURCE_DIR ${CMAKE_SOURCE_DIR}/3rdparty/CImg
+            CONFIGURE_COMMAND ""
+            BUILD_COMMAND ""
+            INSTALL_COMMAND ${CMAKE_COMMAND} -E make_directory ${CAM_THIRD_PARTY_INSTALL}/include/CImg
+                COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_SOURCE_DIR}/3rdparty/CImg/CImg.h ${CAM_THIRD_PARTY_INSTALL}/include/CImg/CImg.h
+            BUILD_ALWAYS OFF
+        )
+        list(APPEND CAM_DEPENDENCY_TARGETS ext_cimg_headers)
+    endif()
+
+    add_custom_target(ext_deps ALL DEPENDS ${CAM_DEPENDENCY_TARGETS})
 endif()
 
 if(EXISTS ${CAM_RKNN_INCLUDE_DIR})
@@ -38,6 +56,14 @@ if(CAM_ENABLE_LEGACY_PREBUILT_DEPS)
     if(EXISTS ${CAM_LEGACY_INCLUDE_DIR})
         list(APPEND CAM_PROJECT_INCLUDE_DIRS ${CAM_LEGACY_INCLUDE_DIR})
     endif()
+endif()
+
+if(CAM_ENABLE_EXTERNALPROJECT_DEPS)
+    list(APPEND CAM_PROJECT_INCLUDE_DIRS
+        ${CAM_THIRD_PARTY_INSTALL}/include
+        ${CAM_THIRD_PARTY_INSTALL}/include/stb
+        ${CAM_THIRD_PARTY_INSTALL}/include/CImg
+    )
 endif()
 
 set_target_properties(cam::rknn PROPERTIES

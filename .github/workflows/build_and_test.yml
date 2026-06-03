@@ -24,7 +24,7 @@ jobs:
 
       - name: Build dependency orchestration target
         run: |
-          cmake --build --preset host-debug --target ext_stub -j$(nproc)
+          cmake --build --preset host-debug --target ext_deps -j$(nproc)
 
   armv7-cross-build-package:
     runs-on: ubuntu-latest
