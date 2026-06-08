@@ -30,6 +30,10 @@ set_target_properties(rknn_yolov5_demo PROPERTIES
     INSTALL_RPATH "$ORIGIN/../lib"
 )
 
+if(TARGET ext_deps)
+    add_dependencies(rknn_yolov5_demo ext_deps)
+endif()
+
 configure_file(
     ${CMAKE_SOURCE_DIR}/scripts/run_test.sh
     ${CMAKE_BINARY_DIR}/scripts/run_test.sh

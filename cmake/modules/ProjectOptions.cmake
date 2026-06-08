@@ -6,6 +6,8 @@ option(CAM_ENABLE_STRIP "Strip symbols in release-like builds" ON)
 option(CAM_ENABLE_LEGACY_PREBUILT_DEPS "Allow legacy checked-in prebuilt dependencies" ON)
 option(CAM_ENABLE_EXTERNALPROJECT_DEPS "Enable ExternalProject dependency orchestration" ON)
 option(CAM_ENABLE_PACKAGING "Enable CPack package generation" ON)
+set(CAM_OPENCV_PROVIDER "LEGACY" CACHE STRING "OpenCV provider: LEGACY, SYSTEM, EXTERNAL")
+set_property(CACHE CAM_OPENCV_PROVIDER PROPERTY STRINGS LEGACY SYSTEM EXTERNAL)
 
 set(CAM_INSTALL_PREFIX "/userdata/cam" CACHE PATH "Install prefix on target device")
 set(CAM_INSTALL_BINDIR "bin" CACHE STRING "Binary install subdir")

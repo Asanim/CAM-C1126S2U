@@ -19,6 +19,25 @@
       }
     },
     {
+      "name": "host-debug-system-opencv",
+      "displayName": "Host Debug (system OpenCV)",
+      "inherits": "host-debug",
+      "binaryDir": "${sourceDir}/build/host-debug-system-opencv",
+      "cacheVariables": {
+        "CAM_OPENCV_PROVIDER": "SYSTEM"
+      }
+    },
+    {
+      "name": "host-debug-external-opencv",
+      "displayName": "Host Debug (external OpenCV)",
+      "inherits": "host-debug",
+      "binaryDir": "${sourceDir}/build/host-debug-external-opencv",
+      "cacheVariables": {
+        "CAM_OPENCV_PROVIDER": "EXTERNAL",
+        "CAM_ENABLE_LEGACY_PREBUILT_DEPS": "OFF"
+      }
+    },
+    {
       "name": "rv1126-cross-release",
       "displayName": "RV1126 ARMv7 Cross Release",
       "generator": "Unix Makefiles",
@@ -36,6 +55,14 @@
     {
       "name": "host-debug",
       "configurePreset": "host-debug"
+    },
+    {
+      "name": "host-debug-system-opencv",
+      "configurePreset": "host-debug-system-opencv"
+    },
+    {
+      "name": "host-debug-external-opencv",
+      "configurePreset": "host-debug-external-opencv"
     },
     {
       "name": "rv1126-cross-release",
